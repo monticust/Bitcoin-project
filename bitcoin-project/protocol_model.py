@@ -46,27 +46,39 @@ class Message:
         )
     
 
-    def send(self, host :str, port :int) -> list["Message"]:
-        message_bytes = self.to_bytes()
+    # def send(self,sock)  -> list["Message"]:
+    #     message_bytes = self.to_bytes()
         
+    #     sock.sendall(message_bytes)
+   
+ 
+    #     messages = parse_messages(response)
 
-        response = send_message_and_return_response(
-            host, port, message_bytes
-        )
+
+    #     recieved_messages = []
         
+    #     for message_data in messages:
+    #         recieved_message = Message.from_bytes(message_data)
+    #         recieved_messages.append(recieved_message)
+
+    #     return recieved_messages
+       
+    def send(self,sock) -> None:
+           message_bytes = self.to_bytes()
+           sock.sendall(message_bytes)         
+
+    @staticmethod
+    def receive(sock) -> list["Message"]:
+        response = sock.recv(4096)
         messages = parse_messages(response)
-
-
-        recieved_messages = []
+            
+        received_messages = []
         
         for message_data in messages:
-            recieved_message = Message.from_bytes(message_data)
-            recieved_messages.append(recieved_message)
+               received_message = Message.from_bytes(message_data)
+               received_messages.append(received_message)
 
-        return recieved_messages
-        
-            
-           
+        return received_messages
                 
 
 
@@ -81,6 +93,9 @@ class Message:
         elif isinstance(command, VerackCommand):
            command_name = "verack"
         
+        elif isinstance(command, GetAddrCommand):
+            command_name = "getaddr"
+            
         else:
             raise ValueError("Unsupported command type")
         
@@ -248,4 +263,14 @@ class VersionCommand(BaseCommand):
 class VerackCommand(BaseCommand):
     def print(self):
         print("Handshake acknowledged")
+
+    def to_bytes (self) -> bytes:
+        return b""
         
+
+class GetAddrCommand(BaseCommand):
+    def print(self):
+        print("Peer addresses requested")
+
+    def to_bytes(self) -> bytes: 
+        return b""
